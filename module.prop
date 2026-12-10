@@ -1,0 +1,6 @@
+id=project_oblivion
+name=Project Oblivion
+version=v1.0
+versionCode=1
+author=Em
+description=Dynamic Game & Balance mode kernel tweaking module with auto game detection, MediaTek PPM control, engine-based Big-Core pinning, GPU/DDR frequency lock, and touch latency optimization.
