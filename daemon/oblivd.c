@@ -22,7 +22,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
-#include <sys/file.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <time.h>
@@ -439,68 +438,41 @@ static int run_apply(const char *a1, const char *a2, const char *a3)
 /* ---------- pidfile ---------- */
 
 static char g_pidfile[PATH_MAX];
-static int g_lockfd = -1;
 
 static int pidfile_acquire(void)
 {
-    char lockfile[PATH_MAX];
-    int n;
+    FILE *f;
+    long old;
 
-    n = snprintf(g_pidfile, sizeof(g_pidfile), "%s/oblivd.pid", g_confdir);
-    if (n < 0 || (size_t)n >= sizeof(g_pidfile))
-        return 0;
-    n = snprintf(lockfile, sizeof(lockfile), "%s/oblivd.lock", g_confdir);
-    if (n < 0 || (size_t)n >= sizeof(lockfile))
-        return 0;
-
-    /* Lock inode harus persisten; jangan unlink file .lock setelah unlock. */
-    g_lockfd = open(lockfile, O_CREAT | O_RDWR | O_CLOEXEC, 0600);
-    if (g_lockfd < 0)
-        return 0;
-    if (flock(g_lockfd, LOCK_EX | LOCK_NB) != 0) {
-        close(g_lockfd);
-        g_lockfd = -1;
-        return 0;
-    }
-
-    int fd = open(g_pidfile, O_CREAT | O_TRUNC | O_WRONLY | O_CLOEXEC, 0600);
-    if (fd < 0) {
-        (void)flock(g_lockfd, LOCK_UN);
-        close(g_lockfd);
-        g_lockfd = -1;
-        return 0;
-    }
-    char pidbuf[32];
-    n = snprintf(pidbuf, sizeof(pidbuf), "%ld\\n", (long)getpid());
-    if (n <= 0 || write(fd, pidbuf, (size_t)n) != n) {
-        close(fd);
-        unlink(g_pidfile);
-        (void)flock(g_lockfd, LOCK_UN);
-        close(g_lockfd);
-        g_lockfd = -1;
-        return 0;
-    }
-    close(fd);
-    return 1;
-}
-
-static void pidfile_release(void)
-{
-    if (g_pidfile[0]) {
-        FILE *f = fopen(g_pidfile, "r");
-        long pid = 0;
-        if (f) {
-            (void)fscanf(f, "%ld", &pid);
-            fclose(f);
+    snprintf(g_pidfile, sizeof(g_pidfile), "%s/oblivd.pid", g_confdir);
+    f = fopen(g_pidfile, "r");
+    if (f) {
+        if (fscanf(f, "%ld", &old) == 1 && old > 0 && old != getpid()) {
+            char cmd[PATH_MAX], rel[64];
+            FILE *c;
+            /* proses daemon itu nyata, jadi selalu /proc asli (bukan --root) */
+            snprintf(rel, sizeof(rel), "/proc/%ld/cmdline", old);
+            snprintf(cmd, sizeof(cmd), "%s", rel);
+            c = fopen(cmd, "r");
+            if (c) {
+                char name[64] = "";
+                size_t n = fread(name, 1, sizeof(name) - 1, c);
+                fclose(c);
+                name[n] = '\0';
+                if (strstr(name, "oblivd")) {
+                    fclose(f);
+                    return 0; /* instance lain masih hidup */
+                }
+            }
         }
-        if (pid == (long)getpid())
-            unlink(g_pidfile);
+        fclose(f);
     }
-    if (g_lockfd >= 0) {
-        (void)flock(g_lockfd, LOCK_UN);
-        close(g_lockfd);
-        g_lockfd = -1;
+    f = fopen(g_pidfile, "w");
+    if (f) {
+        fprintf(f, "%ld\n", (long)getpid());
+        fclose(f);
     }
+    return 1;
 }
 
 /* ---------- loop utama ---------- */
@@ -660,7 +632,7 @@ int main(int argc, char **argv)
     }
 
     log_msg("oblivd berhenti");
-    pidfile_release();
+    unlink(g_pidfile);
     games_free();
     return 0;
 }

@@ -198,13 +198,22 @@ Deteksi kemampuan, bukan daftar nama chipset: cek node ada atau tidak (PPM vs no
 5. Claude: lanjut Fase 3 (integrasi profil CPU/GPU/DDR/IO/network/ZRAM) setelah Fase 2 lolos build NDK; jangan klaim ThreadPinner siap device sebelum uji runtime.
 
 
-## Revisi audit source dari ZIP GitHub (11 Desember 2026)
-- Source yang diterima berisi 81 entri ZIP dan mencakup daemon, ThreadPinner, tests, Makefile, workflow, serta modul.
-- `make clean test` pada host Linux: **LULUS**. Tes daemon 11 pemeriksaan dan ThreadPinner 6 layout topologi lulus.
-- `sh -n` pada 24 file shell: **LULUS**.
-- Audit menemukan mekanisme PID lama hanya memeriksa `/proc/<pid>/cmdline`, lalu menulis PID file; pemeriksaan dan penulisan tersebut tidak atomik sehingga dua proses yang start hampir bersamaan masih berpotensi lolos.
-- Perbaikan: `oblivd` sekarang memakai `flock(LOCK_EX|LOCK_NB)` pada `oblivd.lock` yang persisten, menulis `oblivd.pid` setelah lock berhasil, dan melepas lock saat shutdown. File `.lock` sengaja tidak dihapus untuk menghindari race pada inode.
-- Setelah patch: `make clean test` **LULUS**, `sh -n` 24 file **LULUS**.
-- Peringatan compiler `-Wformat-truncation` pada `daemon/threadpinner.c` masih muncul; bukan kegagalan build host, tetapi sebaiknya dirapikan pada audit berikutnya.
-- **Belum dites:** Android NDK, arm64/arm32 runtime, instalasi Magisk, serta perilaku `flock`/affinity di perangkat target. Jangan klaim kompatibilitas device sebelum uji nyata.
-- GitHub Actions log lama yang dikirim sebelumnya menunjukkan commit lama dan gagal pada tes instance kedua. ZIP source saat ini sudah lulus tes host setelah patch, tetapi perlu di-push agar Actions menguji revisi yang sama.
+## Perbaikan WebUI setelah uji perangkat Helio G88 (11 Desember 2026)
+- Ditemukan PID NULL karena WebUI mencari `service.sh`, bukan proses `oblivd`.
+- WebUI kini memakai `pidof oblivd`, dengan fallback PID file yang divalidasi melalui `/proc/<pid>/comm`.
+- Status banner kini membaca `mode` langsung dari `config.prop`, sehingga mode manual Performance/Balance/Powersave ditampilkan sesuai konfigurasi aktif.
+- Dropdown kini membuka scrim sentuh yang menutup menu saat area luar diketuk; Escape, scroll, dan resize juga menutup dropdown.
+- Overlay Settings dapat ditutup dengan mengetuk backdrop.
+- Penyesuaian ukuran popup dan target sentuh untuk layar kecil.
+- Belum diuji pada perangkat setelah patch; perlu build ulang, instalasi, dan verifikasi PID/status serta interaksi dropdown.
+
+
+## WebUI alpha4 — status, dropdown, dan layout responsif (11 Desember 2026)
+- Status banner memeriksa PID daemon `oblivd` melalui `pidof`, memvalidasi `/proc/<pid>/comm`, dan memakai PID file sebagai fallback.
+- Saat mode Auto, status banner membaca `active_profile` agar status menunjukkan profil yang sedang diterapkan (gaming/performance/balance/powersave), bukan hanya label Auto.
+- Mode manual tetap dibaca dari `config.prop`; pilihan Performance/Powersave/Auto tidak lagi bergantung pada PID query yang keliru.
+- Dropdown memakai backdrop sentuh untuk menutup saat area luar diketuk; menu menghentikan propagasi pointer/click agar pilihan tetap bisa ditekan. Escape, scroll, dan resize juga menutup menu.
+- CSS menggunakan viewport dinamis (`dvh`), `clamp()`, batas lebar, safe-area inset, breakpoint layar kecil/pendek, dan target sentuh minimal 48px agar UI menyesuaikan ukuran WebView.
+- File WebUI root dan `module/webroot` disinkronkan karena paket Magisk mengambil isi folder `module/`.
+- Versi source dinaikkan ke v2.1-alpha4 (versionCode 204).
+- Belum diverifikasi di perangkat; perlu build/package ulang dan uji di Helio G88: PID, status manual, Auto profile, dropdown outside-tap, dan beberapa resolusi.

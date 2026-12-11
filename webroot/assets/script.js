@@ -212,27 +212,56 @@ async function detectHardwareSubtitle() {
 async function updateBannerIndicators() {
   const statusEl = document.getElementById("status-indicator");
   const pidEl = document.getElementById("pid-indicator");
+  if (!statusEl || !pidEl) return;
 
   try {
-    const pid = await exec(`pgrep -f ${SERVICE_FILE_PATH} || echo ""`);
-    const cleanPid = pid.split('\n')[0].trim();
-    pidEl.innerText = cleanPid ? `PID: ${cleanPid}` : "PID: NULL";
+    const probe = await exec(`
+      p="$(pidof oblivd 2>/dev/null | awk '{print $1}')"
+      if [ -n "$p" ] && [ "$(cat "/proc/$p/comm" 2>/dev/null)" != "oblivd" ]; then p=""; fi
+      if [ -z "$p" ] && [ -r "${CONF_DIR}/oblivd.pid" ]; then
+        candidate="$(tr -cd '0-9' < "${CONF_DIR}/oblivd.pid" 2>/dev/null)"
+        if [ -n "$candidate" ] && [ "$(cat "/proc/$candidate/comm" 2>/dev/null)" = "oblivd" ]; then p="$candidate"; fi
+      fi
+      mode="$(awk -F= '$1 == "mode" { value=$2 } END { print value }' "${CONFIG_FILE_PATH}" 2>/dev/null | tr '[:upper:]' '[:lower:]')"
+      profile="$(tr -d '\r\n' < "${CONF_DIR}/active_profile" 2>/dev/null | tr '[:upper:]' '[:lower:]')"
+      printf 'PID=%s\nMODE=%s\nPROFILE=%s\n' "$p" "$mode" "$profile"
+    `);
+    const fields = Object.fromEntries(probe.split('\n').map(line => {
+      const index = line.indexOf('=');
+      return index < 0 ? ['', ''] : [line.slice(0, index), line.slice(index + 1)];
+    }));
+    const cleanPid = (fields.PID || '').trim();
+    const configuredMode = (fields.MODE || '').trim();
+    const activeProfile = (fields.PROFILE || '').trim();
+    const validModes = ['auto', 'performance', 'balance', 'powersave'];
+    const validProfiles = ['gaming', 'performance', 'balance', 'powersave'];
+    const modeVal = validModes.includes(configuredMode) ? configuredMode : (dropdowns['mode-select']?.value || 'auto');
+    const shownProfile = modeVal === 'auto' && validProfiles.includes(activeProfile) ? activeProfile : modeVal;
 
-    const modeVal = dropdowns['mode-select']?.value || 'auto';
-    if (cleanPid) {
-      statusEl.innerText = modeVal === 'performance'
-        ? (currentTranslations.statusPerf || "Unleashed ⚡")
-        : modeVal === 'powersave'
-          ? (currentTranslations.statusSave || "Powersave 🌙")
-          : (currentTranslations.statusActive || "Chamber Active ✨");
-      statusEl.style.color = modeVal === 'powersave' ? "#F2F6FF" : "var(--m-primary)";
-    } else {
-      statusEl.innerText = currentTranslations.statusStandby || "Standby 💠";
-      statusEl.style.color = "var(--kh-gold)";
+    pidEl.innerText = cleanPid ? `PID: ${cleanPid}` : 'PID: NULL';
+    if (!cleanPid) {
+      statusEl.innerText = currentTranslations.statusStandby || 'Standby 💠';
+      statusEl.style.color = 'var(--kh-gold)';
+      statusEl.dataset.mode = 'standby';
+      return;
     }
-  } catch(e) {}
-}
 
+    const labels = {
+      performance: currentTranslations.statusPerf || 'Performance ⚡',
+      powersave: currentTranslations.statusSave || 'Powersave 🌙',
+      balance: currentTranslations.statusActive || 'Balance ✨',
+      gaming: currentTranslations.statusGaming || 'Gaming 🎮',
+      auto: currentTranslations.statusActive || 'Auto Active ✨'
+    };
+    statusEl.innerText = labels[shownProfile] || labels.auto;
+    statusEl.style.color = shownProfile === 'powersave' ? '#F2F6FF' : 'var(--m-primary)';
+    statusEl.dataset.mode = shownProfile;
+    delete statusEl.dataset.error;
+  } catch (e) {
+    // Query gagal tidak boleh disamakan dengan daemon berhenti.
+    statusEl.dataset.error = 'status-unavailable';
+  }
+}
 async function setConfigValue(key, value) {
   try {
     const cmd = `
@@ -354,7 +383,10 @@ class MiuixDropdown {
     this.scrim.className = 'm-dd-scrim';
     document.body.appendChild(this.scrim);
     document.body.appendChild(this.menu);
+    this.scrim.addEventListener('pointerdown', (e) => { e.preventDefault(); this.close(); });
     this.scrim.addEventListener('click', () => this.close());
+    this.menu.addEventListener('pointerdown', (e) => e.stopPropagation());
+    this.menu.addEventListener('click', (e) => e.stopPropagation());
     this.root.addEventListener('click', (e) => { e.stopPropagation(); this.open(); });
     _allDd.push(this);
   }
@@ -408,6 +440,7 @@ class MiuixDropdown {
     this.menu.style.left = '0px';
     this.menu.style.top = '0px';
     this.menu.classList.add('open');
+    this.scrim.classList.add('open');
     const r = this.root.getBoundingClientRect();
     const mw = this.menu.offsetWidth, mh = this.menu.offsetHeight;
     const vw = window.innerWidth, vh = window.innerHeight;
@@ -425,8 +458,16 @@ class MiuixDropdown {
   close() {
     this.menu.classList.remove('open');
     this.scrim.classList.remove('open');
+    this.menu.style.visibility = '';
   }
 }
+
+// Menutup dropdown dengan area luar, tombol Back/Escape, atau saat halaman digulir.
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closeAllDropdowns();
+});
+window.addEventListener('scroll', closeAllDropdowns, { passive: true });
+window.addEventListener('resize', closeAllDropdowns, { passive: true });
 
 /* === MEMORY DECK: gamelist.txt, blacklist.txt & whitelist.txt === */
 let cachedApps = [];
