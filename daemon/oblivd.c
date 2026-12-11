@@ -448,18 +448,17 @@ static int pidfile_acquire(void)
     f = fopen(g_pidfile, "r");
     if (f) {
         if (fscanf(f, "%ld", &old) == 1 && old > 0 && old != getpid()) {
-            char cmd[PATH_MAX], rel[64];
+            char path[64], name[32] = "";
             FILE *c;
-            /* proses daemon itu nyata, jadi selalu /proc asli (bukan --root) */
-            snprintf(rel, sizeof(rel), "/proc/%ld/cmdline", old);
-            snprintf(cmd, sizeof(cmd), "%s", rel);
-            c = fopen(cmd, "r");
+            /* proses daemon itu nyata, jadi selalu /proc asli (bukan --root).
+             * Pakai comm, bukan cmdline: path binary bisa panjang dan terpotong. */
+            snprintf(path, sizeof(path), "/proc/%ld/comm", old);
+            c = fopen(path, "r");
             if (c) {
-                char name[64] = "";
-                size_t n = fread(name, 1, sizeof(name) - 1, c);
+                if (fgets(name, sizeof(name), c))
+                    name[strcspn(name, "\n")] = '\0';
                 fclose(c);
-                name[n] = '\0';
-                if (strstr(name, "oblivd")) {
+                if (!strcmp(name, "oblivd")) {
                     fclose(f);
                     return 0; /* instance lain masih hidup */
                 }
