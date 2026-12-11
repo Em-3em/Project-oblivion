@@ -7,7 +7,7 @@ apply_manual_ram_lock() {
 
     # Jika ram_lock=0 (default) atau bukan mode gaming/performance, bebaskan ke auto (-1)
     if [ "$ram_lock" != "1" ] || { [ "$profile" != "gaming" ] && [ "$profile" != "performance" ]; }; then
-        for dvfs in /sys/devices/platform/*.dvfsrc/helio-dvfsrc/dvfsrc_force_vcore_dvfs_opp /proc/perfmgr/boost_ctrl/dram_ctrl/ddr; do
+        for dvfs in /sys/devices/platform/*.dvfsrc/helio-dvfsrc/dvfsrc_force_vcore_dvfs_opp /sys/kernel/helio-dvfsrc/dvfsrc_force_vcore_dvfs_opp /proc/perfmgr/boost_ctrl/dram_ctrl/ddr; do
             write_node "-1" "$dvfs"
         done
         for ddr_df in /sys/class/devfreq/*dvfsrc* /sys/class/devfreq/*dram*; do
@@ -19,7 +19,7 @@ apply_manual_ram_lock() {
     fi
 
     # Jika ram_lock=1 diaktifkan manual oleh user saat Gaming/Performance
-    for dvfs in /sys/devices/platform/*.dvfsrc/helio-dvfsrc/dvfsrc_force_vcore_dvfs_opp /proc/perfmgr/boost_ctrl/dram_ctrl/ddr; do
+    for dvfs in /sys/devices/platform/*.dvfsrc/helio-dvfsrc/dvfsrc_force_vcore_dvfs_opp /sys/kernel/helio-dvfsrc/dvfsrc_force_vcore_dvfs_opp /proc/perfmgr/boost_ctrl/dram_ctrl/ddr; do
         write_node "0" "$dvfs"
     done
     for ddr_df in /sys/class/devfreq/*dvfsrc* /sys/class/devfreq/*dram*; do

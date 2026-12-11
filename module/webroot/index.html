@@ -8,7 +8,7 @@
   <script type="importmap">
     {
       "imports": {
-        "kernelsu": "https://esm.run/kernelsu"
+        "kernelsu": "./assets/kernelsu.js"
       }
     }
   </script>
@@ -85,10 +85,28 @@
           <div class="m-pref-text m-click-info" onclick="showInfo('mode')">
             <span class="m-pref-title"><span data-i18n="opMode">Operation Mode</span><svg class="m-icon m-info-ic"><use href="#i-info"/></svg></span>
           </div>
-          <button class="m-dd" id="mode-select" type="button" aria-label="Operation Mode">
-            <span class="m-dd-val">Auto (Memory Deck)</span>
-            <svg class="m-icon m-dd-ic"><use href="#i-arrowupdown"/></svg>
-          </button>
+          <div class="mode-deck-wrap" aria-label="Choose operation mode">
+            <div class="mode-deck" id="mode-card-swap" role="group" aria-label="Operation mode cards">
+              <button class="mode-memory-card" type="button" data-mode="powersave" aria-label="Select Powersave mode">
+                <span class="mode-card-mark">☾</span><span class="mode-card-kicker">MEMORY 03</span><strong>POWERSAVE</strong><small>Conserve energy</small>
+              </button>
+              <button class="mode-memory-card" type="button" data-mode="performance" aria-label="Select Performance mode">
+                <span class="mode-card-mark">✦</span><span class="mode-card-kicker">MEMORY 02</span><strong>PERFORMANCE</strong><small>Maximum profile</small>
+              </button>
+              <button class="mode-memory-card" type="button" data-mode="auto" aria-label="Select Auto mode">
+                <span class="mode-card-mark">♛</span><span class="mode-card-kicker">MEMORY 01</span><strong>AUTO</strong><small>Adaptive game detection</small>
+              </button>
+            </div>
+            <div class="mode-deck-controls">
+              <button type="button" id="mode-card-prev" aria-label="Previous mode">‹</button>
+              <span id="mode-card-position" aria-live="polite">01 / 03 · AUTO</span>
+              <button type="button" id="mode-card-next" aria-label="Next mode">›</button>
+            </div>
+            <button class="mode-current-action" id="mode-select" type="button" aria-label="Current operation mode" hidden>
+              <span class="m-dd-val">Auto (Memory Deck)</span>
+              <svg class="m-icon m-dd-ic"><use href="#i-arrowupdown"/></svg>
+            </button>
+          </div>
         </div>
 
         <div class="m-pref">
@@ -125,6 +143,28 @@
         </div>
 
         <div class="m-pref">
+          <div class="m-pref-text m-click-info" onclick="showInfo('thermalOff')">
+            <span class="m-pref-title"><span data-i18n="thermalOff">Disable Thermal While Gaming</span><svg class="m-icon m-info-ic"><use href="#i-info"/></svg></span>
+          </div>
+          <label class="m-switch">
+            <input type="checkbox" id="thermal-off-switch">
+            <span class="m-switch-track"></span>
+            <span class="m-switch-thumb"></span>
+          </label>
+        </div>
+
+        <div class="m-pref">
+          <div class="m-pref-text m-click-info" onclick="showInfo('netTweak')">
+            <span class="m-pref-title"><span data-i18n="netTweak">Network Tweak (BBR)</span><svg class="m-icon m-info-ic"><use href="#i-info"/></svg></span>
+          </div>
+          <label class="m-switch">
+            <input type="checkbox" id="net-tweak-switch">
+            <span class="m-switch-track"></span>
+            <span class="m-switch-thumb"></span>
+          </label>
+        </div>
+
+        <div class="m-pref">
           <div class="m-pref-text m-click-info" onclick="showInfo('autoDnd')">
             <span class="m-pref-title"><span data-i18n="autoDnd">Auto Do Not Disturb</span><svg class="m-icon m-info-ic"><use href="#i-info"/></svg></span>
           </div>
@@ -155,6 +195,16 @@
       </div>
 
       <div class="m-card kh-card-frame">
+
+        <div class="m-pref">
+          <div class="m-pref-text m-click-info" onclick="showInfo('renderer')">
+            <span class="m-pref-title"><span data-i18n="renderer">UI Renderer</span><svg class="m-icon m-info-ic"><use href="#i-info"/></svg></span>
+          </div>
+          <button class="m-dd" id="renderer-select" type="button" aria-label="UI Renderer">
+            <span class="m-dd-val">SkiaGL</span>
+            <svg class="m-icon m-dd-ic"><use href="#i-arrowupdown"/></svg>
+          </button>
+        </div>
 
         <div class="m-pref">
           <div class="m-pref-text m-click-info" onclick="showInfo('ioSched')">

@@ -99,6 +99,21 @@
     "zramSize": {
       "title": "ZRAM Capacity",
       "text": "Configures ZRAM swap size in megabytes. Set to Default (0 MB) to keep stock kernel size."
+    },
+    "thermalOff": {
+      "title": "Disable Thermal While Gaming",
+      "text": "Stops thermal throttling while a game is running. The phone can get very hot, which wears or swells the battery. Failsafe restores it at battery 48°C or CPU 95°C."
+    },
+    "netTweak": {
+      "title": "Network Tweak (BBR)",
+      "text": "Uses BBR while gaming, only if the kernel provides it."
+    },
+    "renderer": {
+      "title": "UI Renderer",
+      "text": "Renderer for Android UI. Does not change the API a game uses. Reopen apps to apply; switch back if you see glitches."
     }
-  }
+  },
+  "thermalOff": "Disable Thermal While Gaming",
+  "netTweak": "Network Tweak (BBR)",
+  "renderer": "UI Renderer"
 }

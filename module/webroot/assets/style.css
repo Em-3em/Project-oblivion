@@ -678,3 +678,53 @@ body {
   .m-page-pad { height: calc(76px + var(--bottom-inset) + env(safe-area-inset-bottom, 0px)); }
   .m-dd-menu { max-height: 46dvh; }
 }
+
+/* ══ Castle Oblivion · Memory CardSwap ═══════════════════════
+   Adapted to the project's vanilla WebUI: the deck is a stack of
+   selectable memory cards, with z-order owned by the slot index.
+   Existing theme tokens are reused; no global design tokens added. */
+.mode-deck-wrap { width: min(100%, 292px); flex: 0 1 292px; display: grid; justify-items: center; gap: 8px; }
+.mode-deck { position: relative; width: 100%; height: 116px; perspective: 900px; perspective-origin: 50% 55%; touch-action: pan-y; }
+.mode-memory-card {
+  position: absolute; inset: 0 auto 0 50%; width: min(224px, 82%); height: 108px;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end;
+  padding: 13px 16px; border-radius: 15px; text-align: left; overflow: hidden;
+  color: var(--m-on-surface); background: linear-gradient(145deg, #202b45, #101522 72%);
+  border: 1px solid rgba(220,230,247,.28); box-shadow: 0 9px 24px rgba(0,0,0,.3);
+  transform: translate3d(-50%,0,0) rotate(0deg) scale(1); opacity: 0; pointer-events: none;
+  transition: transform 560ms cubic-bezier(.22,1,.36,1), opacity 420ms ease, filter 420ms ease;
+  user-select: none; -webkit-user-select: none; cursor: pointer;
+}
+.mode-memory-card::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.75; background: radial-gradient(circle at 82% 18%, rgba(92,225,230,.25), transparent 43%), linear-gradient(125deg, transparent 42%, rgba(245,200,105,.08)); }
+.mode-memory-card::after { content:""; position:absolute; width:92px; height:92px; right:12px; top:-26px; border:1px solid rgba(245,200,105,.36); transform:rotate(45deg); border-radius:17px; box-shadow:0 0 0 8px rgba(92,225,230,.035), 0 0 0 17px rgba(245,200,105,.025); }
+.mode-memory-card[data-mode="performance"] { background:linear-gradient(145deg,#263955,#111827 72%); }
+.mode-memory-card[data-mode="powersave"] { background:linear-gradient(145deg,#282843,#121522 72%); }
+.mode-memory-card.is-front { opacity:1; pointer-events:auto; z-index:3; transform:translate3d(-50%,0,0) rotate(-1deg) scale(1); filter:none; }
+.mode-memory-card.is-back-one { opacity:.72; pointer-events:auto; z-index:2; transform:translate3d(calc(-50% + 17px),-8px,-35px) rotate(4deg) scale(.94); filter:saturate(.75); }
+.mode-memory-card.is-back-two { opacity:.42; pointer-events:auto; z-index:1; transform:translate3d(calc(-50% + 31px),-15px,-70px) rotate(8deg) scale(.88); filter:saturate(.55); }
+.mode-memory-card:focus-visible { outline:2px solid var(--m-primary); outline-offset:3px; }
+.mode-card-mark { position:absolute; top:10px; left:15px; z-index:1; color:var(--kh-gold); font-size:19px; text-shadow:0 0 14px rgba(245,200,105,.4); }
+.mode-card-kicker { position:relative; z-index:1; color:var(--m-primary); font-size:9px; letter-spacing:1.7px; font-weight:800; }
+.mode-memory-card strong { position:relative; z-index:1; margin-top:2px; font-size:15px; letter-spacing:1.25px; }
+.mode-memory-card small { position:relative; z-index:1; margin-top:1px; color:rgba(226,232,240,.68); font-size:10px; }
+.mode-deck-controls { display:flex; align-items:center; justify-content:center; gap:17px; color:var(--m-summary); font-size:10px; letter-spacing:1.1px; font-weight:700; }
+.mode-deck-controls button { width:28px; height:28px; border-radius:50%; color:var(--kh-gold); font-size:23px; line-height:1; border:1px solid rgba(245,200,105,.25); background:rgba(245,200,105,.06); }
+.mode-deck-controls button:active { transform:scale(.9); background:rgba(92,225,230,.16); }
+.mode-current-action { display:none !important; }
+
+/* ══ LiquidToggle · native checkbox, spring-like visual response ═
+   The checkbox remains the source of truth and retains keyboard and
+   accessibility behaviour. The visual thumb stretches on press; no
+   remote animation runtime or external image/filter is required. */
+.m-switch.liq-enhanced { --liq-board:var(--m-surface); --liq-card:var(--m-surface-container-high); --liq-ink:var(--m-on-surface); --liq-slab:var(--m-on-primary); }
+.m-switch.liq-enhanced .m-switch-track { background:var(--liq-card); border:1px solid rgba(220,230,247,.13); transition:background 420ms ease,border-color 420ms ease; }
+.m-switch.liq-enhanced .m-switch-thumb { background:color-mix(in srgb,var(--liq-ink) 24%,var(--liq-card)); box-shadow:0 1px 5px rgba(0,0,0,.28); transition:transform 460ms cubic-bezier(.22,1,.36,1),background 420ms ease; }
+.m-switch.liq-enhanced input:checked + .m-switch-track { background:var(--liq-ink); border-color:transparent; }
+.m-switch.liq-enhanced input:checked + .m-switch-track + .m-switch-thumb { background:var(--liq-slab); }
+.m-switch.liq-enhanced input:active + .m-switch-track + .m-switch-thumb { transform:translateX(0) scaleX(1.18) scaleY(.9); }
+.m-switch.liq-enhanced input:active:checked + .m-switch-track + .m-switch-thumb { transform:translateX(21px) scaleX(1.18) scaleY(.9); }
+@media (max-width:420px) { .mode-deck-wrap { width:min(100%, 240px); flex-basis:240px; } .mode-memory-card { width: min(198px,84%); } }
+@media (prefers-reduced-motion:reduce) { .mode-memory-card,.m-switch.liq-enhanced .m-switch-track,.m-switch.liq-enhanced .m-switch-thumb { transition-duration:160ms; } }
+.m-pref:has(#mode-card-swap) { flex-wrap:wrap; align-items:flex-start; }
+.m-pref:has(#mode-card-swap) > .m-pref-text { flex:1 0 100%; }
+.m-pref:has(#mode-card-swap) .mode-deck-wrap { width:min(100%, 320px); flex:1 1 100%; margin:2px auto 0; }

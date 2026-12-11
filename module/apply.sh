@@ -18,11 +18,14 @@ case "$cmd" in
         ver=$(grep '^version=' "$MODDIR/module.prop" 2>/dev/null | cut -d= -f2)
         : > "$LOG_FILE"
         log_msg "Project Oblivion ${ver:-?} | SoC: $SOC_NAME | BigMask: 0x$BIG_MASK | MaxGPU: ${MAX_GPU_KHZ}kHz"
+        thermal_leave_gaming   # sisa sesi sebelumnya (mis. daemon di-restart)
+        apply_renderer
         scan_installed_games
         apply_zram_config
         apply_color_adjustment
         ;;
     config)
+        apply_renderer
         apply_zram_config
         apply_color_adjustment
         ;;

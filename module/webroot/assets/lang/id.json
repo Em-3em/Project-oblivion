@@ -99,6 +99,21 @@
     "zramSize": {
       "title": "Kapasitas ZRAM",
       "text": "Mengatur ukuran swap ZRAM dalam megabyte. Pilih Default (0 MB) untuk memakai ukuran bawaan kernel."
+    },
+    "thermalOff": {
+      "title": "Matikan Thermal Saat Gaming",
+      "text": "Menghentikan throttling thermal selama game berjalan. HP bisa sangat panas, baterai cepat rusak atau kembung. Failsafe menyalakan lagi saat baterai 48°C atau CPU 95°C."
+    },
+    "netTweak": {
+      "title": "Tweak Jaringan (BBR)",
+      "text": "Memakai BBR saat gaming, hanya kalau kernel menyediakannya."
+    },
+    "renderer": {
+      "title": "Renderer UI",
+      "text": "Renderer tampilan Android. Tidak mengubah API yang dipakai game. Buka ulang app agar berlaku; ganti lagi kalau muncul glitch."
     }
-  }
+  },
+  "thermalOff": "Matikan Thermal Saat Gaming",
+  "netTweak": "Tweak Jaringan (BBR)",
+  "renderer": "Renderer UI"
 }

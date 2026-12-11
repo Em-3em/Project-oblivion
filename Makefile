@@ -17,6 +17,7 @@ $(OUT)/oblivion_threadpinner: daemon/threadpinner.c
 test: all
 	sh tests/test_oblivd.sh $(OUT)/oblivd
 	sh tests/test_threadpinner.sh $(OUT)/oblivion_threadpinner
+	sh tests/test_modules.sh
 
 clean:
 	rm -rf build dist

@@ -22,6 +22,11 @@ color_g=100
 color_b=100
 color_sat=100
 pointer_speed=0
+renderer=skiagl
+net_tweak=0
+thermal_off=0
+thermal_batt_max=48
+thermal_cpu_max=95
 EOF
 fi
 

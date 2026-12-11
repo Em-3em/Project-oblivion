@@ -1,4 +1,7 @@
 import { exec as ksuExec, toast, getPackagesInfo } from 'kernelsu';
+import { CardSwap } from './card-swap.js';
+import { LiquidToggle } from './liquid-toggle.js';
+const modeCardSwap = CardSwap();
 
 /* === PATHS SESUAI customize.sh & module.prop === */
 const MODULE_DIR = "/data/adb/modules/project_oblivion";
@@ -100,6 +103,9 @@ const infoContentFallback = {
   mode: { title: "Operation Mode", text: "Auto: Triggers performance & Big-Core pinning only when a game in gamelist.txt is active.\nPerformance: Locks maximum performance profile continuously.\nPowersave: Limits frequencies to conserve battery." },
   ramLock: { title: "Manual DDR / RAM Lock", text: "Locks DRAM/DDR memory controller frequency to prevent bandwidth drops during heavy 3D gaming." },
   liteMode: { title: "Lite Mode", text: "Applies lighter CPU/GPU governor tuning while preserving thermal headroom for daily usage." },
+  thermalOff: { title: "Disable Thermal While Gaming", text: "Stops thermal throttling while a game is running. The phone can get very hot, which wears or swells the battery. Failsafe restores it at battery 48°C or CPU 95°C." },
+  netTweak: { title: "Network Tweak", text: "Uses BBR congestion control while gaming, only if the kernel provides it." },
+  renderer: { title: "UI Renderer", text: "Renderer for Android UI. Does not change the API a game itself uses. Reopen apps to apply; switch back if you see glitches." },
   autoScan: { title: "Auto Game Detection", text: "Automatically scans newly installed games and adds them to gamelist.txt (respecting blacklist.txt)." },
   autoDnd: { title: "Auto Do Not Disturb", text: "Automatically enables Do Not Disturb mode while a linked game is in the foreground." },
   killBg: { title: "Kill Background Apps", text: "Frees up RAM by stopping non-essential background apps while protecting apps in whitelist.txt." },
@@ -298,7 +304,10 @@ async function loadConfigProp() {
       color_g: "100",
       color_b: "100",
       color_sat: "100",
-      pointer_speed: "0"
+      pointer_speed: "0",
+      renderer: "skiagl",
+      net_tweak: "0",
+      thermal_off: "0"
     };
 
     out.split("\n").forEach(line => {
@@ -311,11 +320,15 @@ async function loadConfigProp() {
     });
 
     dropdowns['mode-select']?.setValue(cfg.mode, false);
+    modeCardSwap.setMode(cfg.mode, false);
     document.getElementById("ram-lock-switch").checked = (cfg.ram_lock === "1");
     document.getElementById("lite-mode-switch").checked = (cfg.lite_mode === "1");
     document.getElementById("auto-scan-switch").checked = (cfg.auto_scan === "1");
     document.getElementById("auto-dnd-switch").checked = (cfg.auto_dnd === "1");
     document.getElementById("kill-bg-switch").checked = (cfg.kill_bg === "1");
+    document.getElementById("thermal-off-switch").checked = (cfg.thermal_off === "1");
+    document.getElementById("net-tweak-switch").checked = (cfg.net_tweak === "1");
+    dropdowns['renderer-select']?.setValue(cfg.renderer, false);
 
     dropdowns['io-select']?.setValue(cfg.io_sched, false);
     dropdowns['zram-algo-select']?.setValue(cfg.zram_algo, false);
@@ -842,18 +855,32 @@ function applyBlurState(enabled, mode) {
 
 /* === INIT === */
 async function init() {
+  LiquidToggle.mount(document);
   const savedLang = localStorage.getItem('po_lang') || 'en';
   loadLanguage(savedLang);
 
   /* --- Dropdowns --- */
   dropdowns['mode-select'] = new MiuixDropdown('mode-select', async (value) => {
     await setConfigValue("mode", value);
+    modeCardSwap.setMode(value, false);
     updateBannerIndicators();
   });
   dropdowns['mode-select'].setOptions([
     { value: "auto", label: "Auto (Memory Deck)" },
     { value: "performance", label: "Performance (Always On)" },
     { value: "powersave", label: "Powersave" }
+  ]);
+  modeCardSwap.init({
+    onSelect: (value) => dropdowns['mode-select'].setValue(value, true)
+  });
+
+  dropdowns['renderer-select'] = new MiuixDropdown('renderer-select', async (value) => {
+    await setConfigValue("renderer", value);
+  });
+  dropdowns['renderer-select'].setOptions([
+    { value: "skiagl", label: "SkiaGL" },
+    { value: "skiavk", label: "SkiaVK" },
+    { value: "system", label: "System" }
   ]);
 
   dropdowns['io-select'] = new MiuixDropdown('io-select', async (value) => {
@@ -937,6 +964,8 @@ async function init() {
 
   /* --- Engine Switches (config.prop) --- */
   document.getElementById("ram-lock-switch")?.addEventListener('change', (e) => setConfigValue("ram_lock", e.target.checked ? "1" : "0"));
+  document.getElementById("thermal-off-switch")?.addEventListener('change', (e) => setConfigValue("thermal_off", e.target.checked ? "1" : "0"));
+  document.getElementById("net-tweak-switch")?.addEventListener('change', (e) => setConfigValue("net_tweak", e.target.checked ? "1" : "0"));
   document.getElementById("lite-mode-switch")?.addEventListener('change', (e) => setConfigValue("lite_mode", e.target.checked ? "1" : "0"));
   document.getElementById("auto-scan-switch")?.addEventListener('change', (e) => setConfigValue("auto_scan", e.target.checked ? "1" : "0"));
   document.getElementById("auto-dnd-switch")?.addEventListener('change', (e) => setConfigValue("auto_dnd", e.target.checked ? "1" : "0"));

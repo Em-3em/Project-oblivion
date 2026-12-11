@@ -52,6 +52,8 @@ case "$1" in
 
     set)
         key="$2"; val="$3"
+        case "$key" in ''|*[!a-z_]*) echo "ERR key"; exit 1 ;; esac
+        case "$val" in ''|*[!A-Za-z0-9._-]*) echo "ERR value"; exit 1 ;; esac
         if grep -q "^$key=" "$CONF_FILE" 2>/dev/null; then
             sed -i "s/^$key=.*/$key=$val/" "$CONF_FILE"
         else

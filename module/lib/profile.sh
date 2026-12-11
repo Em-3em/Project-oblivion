@@ -22,7 +22,9 @@ apply_profile() {
         apply_gpu_tuning "gaming"
         apply_touch_sensitivity "gaming"
         apply_vm_io_tuning "gaming"
+        apply_net_tuning "gaming"
         pin_heavy_threads "$pkg" "$engine"
+        thermal_on_gaming
     else
         echo "None" > "$CONF_DIR/active_game"
         echo "-" > "$CONF_DIR/active_engine"
@@ -30,6 +32,8 @@ apply_profile() {
         sf_pid=$(pidof surfaceflinger 2>/dev/null)
         [ -n "$sf_pid" ] && renice -n -8 -p "$sf_pid" >/dev/null 2>&1
 
+        thermal_leave_gaming
+        apply_net_tuning "$profile"
         set_dnd "0"
         apply_mtk_ppm "$profile"
         apply_cpu_tuning "$profile"
