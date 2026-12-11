@@ -1,0 +1,5 @@
+# Semua file teks wajib LF (CRLF merusak script Magisk/KernelSU)
+* text=auto eol=lf
+*.zip binary
+*.webp binary
+*.avif binary

@@ -1,0 +1,6 @@
+id=project_oblivion
+name=Project Oblivion
+version=v2.1-alpha2
+versionCode=202
+author=Em
+description=Modular performance & kernel engine for all MediaTek SoCs with WebUI, manual DDR lock, Color Adjustment, ZRAM manager, auto game detection, topology-aware C thread pinning.

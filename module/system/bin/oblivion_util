@@ -1,0 +1,105 @@
+#!/system/bin/sh
+MODDIR="/data/adb/modules/project_oblivion"
+CONF_DIR="/data/adb/project_oblivion"
+CONF_FILE="$CONF_DIR/config.prop"
+GAMELIST="$CONF_DIR/gamelist.txt"
+WHITELIST="$CONF_DIR/whitelist.txt"
+LOG_FILE="$CONF_DIR/daemon.log"
+
+for module in "$MODDIR"/lib/*.sh; do
+    [ -f "$module" ] && . "$module"
+done
+
+case "$1" in
+    status)
+        mode=$(get_cfg "mode" "auto")
+        ram_lock=$(get_cfg "ram_lock" "0")
+        lite=$(get_cfg "lite_mode" "0")
+        dnd=$(get_cfg "auto_dnd" "0")
+        killbg=$(get_cfg "kill_bg" "0")
+        autoscan=$(get_cfg "auto_scan" "1")
+        io_sched=$(get_cfg "io_sched" "default")
+        zram_algo=$(get_cfg "zram_algo" "default")
+        zram_size=$(get_cfg "zram_size_mb" "0")
+        col_r=$(get_cfg "color_r" "100")
+        col_g=$(get_cfg "color_g" "100")
+        col_b=$(get_cfg "color_b" "100")
+        col_sat=$(get_cfg "color_sat" "100")
+        ptr_spd=$(get_cfg "pointer_speed" "0")
+
+        active_prof=$(cat "$CONF_DIR/active_profile" 2>/dev/null || echo "balance")
+        active_game=$(cat "$CONF_DIR/active_game" 2>/dev/null || echo "None")
+        active_eng=$(cat "$CONF_DIR/active_engine" 2>/dev/null || echo "-")
+
+        mem_tot=$(awk '/MemTotal/ {printf "%d", $2/1024}' /proc/meminfo 2>/dev/null)
+        mem_avail=$(awk '/MemAvailable/ {printf "%d", $2/1024}' /proc/meminfo 2>/dev/null)
+        mem_used=$((mem_tot - mem_avail))
+
+        gpu_cur=$(cat /sys/kernel/ged/hal/current_freq 2>/dev/null)
+        [ -z "$gpu_cur" ] && gpu_cur=$(cat /sys/class/devfreq/*mali*/cur_freq /sys/class/devfreq/*.gpu/cur_freq 2>/dev/null | head -n 1)
+        [ -n "$gpu_cur" ] && [ "$gpu_cur" -gt 10000000 ] && gpu_cur=$((gpu_cur / 1000))
+        [ -z "$gpu_cur" ] && gpu_cur=0
+
+        games_json=$(grep -vE '^\s*#|^\s*$' "$GAMELIST" 2>/dev/null | awk '{printf "\"%s\",", $1}' | sed 's/,$//')
+        white_json=$(grep -vE '^\s*#|^\s*$' "$WHITELIST" 2>/dev/null | awk '{printf "\"%s\",", $1}' | sed 's/,$//')
+        logs_esc=$(tail -n 25 "$LOG_FILE" 2>/dev/null | awk '{gsub(/\\/,"\\\\"); gsub(/"/,"\\\""); printf "%s\\n", $0}')
+
+        printf '{"soc":"%s","mode":"%s","active_profile":"%s","active_game":"%s","active_engine":"%s","big_mask":"0x%s","max_gpu_khz":%s,"cur_gpu_khz":%s,"mem_used":%s,"mem_total":%s,"ram_lock":%s,"lite_mode":%s,"auto_dnd":%s,"kill_bg":%s,"auto_scan":%s,"io_sched":"%s","zram_algo":"%s","zram_size_mb":%s,"color_r":%s,"color_g":%s,"color_b":%s,"color_sat":%s,"pointer_speed":%s,"games":[%s],"whitelist":[%s],"logs":"%s"}\n' \
+            "${SOC_NAME:-MTK}" "$mode" "$active_prof" "$active_game" "$active_eng" "$BIG_MASK" "${MAX_GPU_KHZ:-0}" "$gpu_cur" "${mem_used:-0}" "${mem_tot:-0}" \
+            "$ram_lock" "$lite" "$dnd" "$killbg" "$autoscan" "$io_sched" "$zram_algo" "$zram_size" \
+            "$col_r" "$col_g" "$col_b" "$col_sat" "$ptr_spd" "$games_json" "$white_json" "$logs_esc"
+        ;;
+
+    set)
+        key="$2"; val="$3"
+        if grep -q "^$key=" "$CONF_FILE" 2>/dev/null; then
+            sed -i "s/^$key=.*/$key=$val/" "$CONF_FILE"
+        else
+            echo "$key=$val" >> "$CONF_FILE"
+        fi
+        echo "OK"
+        ;;
+
+    add_game)
+        pkg=$(echo "$2" | tr -d ' \r\n')
+        [ -n "$pkg" ] && ! grep -Fxq "$pkg" "$GAMELIST" 2>/dev/null && echo "$pkg" >> "$GAMELIST"
+        echo "OK"
+        ;;
+
+    del_game)
+        pkg=$(echo "$2" | tr -d ' \r\n')
+        grep -Fxv "$pkg" "$GAMELIST" > "$GAMELIST.tmp" && mv "$GAMELIST.tmp" "$GAMELIST"
+        echo "OK"
+        ;;
+
+    add_white)
+        pkg=$(echo "$2" | tr -d ' \r\n')
+        [ -n "$pkg" ] && ! grep -Fxq "$pkg" "$WHITELIST" 2>/dev/null && echo "$pkg" >> "$WHITELIST"
+        echo "OK"
+        ;;
+
+    del_white)
+        pkg=$(echo "$2" | tr -d ' \r\n')
+        grep -Fxv "$pkg" "$WHITELIST" > "$WHITELIST.tmp" && mv "$WHITELIST.tmp" "$WHITELIST"
+        echo "OK"
+        ;;
+
+    clean_ram)
+        am kill-all >/dev/null 2>&1
+        sync
+        echo 3 > /proc/sys/vm/drop_caches 2>/dev/null
+        log_msg "[UTIL] RAM & Page Cache dibersihkan"
+        echo "OK"
+        ;;
+
+    fstrim)
+        sm fstrim >/dev/null 2>&1 || fstrim -v /data >/dev/null 2>&1
+        log_msg "[UTIL] FSTRIM selesai dijalankan"
+        echo "OK"
+        ;;
+
+    rescan)
+        scan_installed_games
+        echo "OK"
+        ;;
+esac

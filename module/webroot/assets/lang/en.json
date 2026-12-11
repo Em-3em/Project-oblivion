@@ -1,0 +1,104 @@
+{
+  "navHome": "Chamber",
+  "navApps": "Memory Deck",
+  "navSettings": "Settings",
+  "secEngine": "Chamber Engine",
+  "opMode": "Operation Mode",
+  "ramLock": "Manual DDR / RAM Lock",
+  "liteMode": "Lite Mode",
+  "autoScan": "Auto Game Detection",
+  "autoDnd": "Auto Do Not Disturb",
+  "killBg": "Kill Background Apps",
+  "secMemoryIo": "ZRAM & I/O Manager",
+  "ioSched": "I/O Scheduler",
+  "zramAlgo": "ZRAM Algorithm",
+  "zramSize": "ZRAM Capacity",
+  "secDisplay": "Color & Touch Calibration",
+  "pointerSpeed": "Pointer Speed",
+  "colorSat": "Color Saturation",
+  "colorR": "Red Gain",
+  "colorG": "Green Gain",
+  "colorB": "Blue Gain",
+  "resetColor": "Reset Display & Touch to Default",
+  "searchPlaceholder": "Search memory cards (apps)...",
+  "loadingApps": "Scanning Memory Deck...",
+  "noApps": "No memory cards found.",
+  "setSectionAppearance": "Appearance",
+  "setBannerChange": "Change Banner",
+  "setBannerFormats": "PNG, JPG, GIF, WEBP, BMP · max 5 MB",
+  "setBannerReset": "Reset to Castle Oblivion Banner",
+  "setMonet": "Monet Colors",
+  "setMonetDesc": "Material You dynamic colors from the system",
+  "setBlur": "Blur Effect",
+  "setBlurDesc": "Apply ethereal blur to header and navigation bar",
+  "setBlurMode": "Blur Mode",
+  "blurGaussian": "Gaussian",
+  "blurProgressive": "Progressive",
+  "setSectionGeneral": "General",
+  "setLang": "Language",
+  "setSectionDev": "Architect",
+  "devDescFull": "Modular performance & kernel engine for all MediaTek SoCs.",
+  "btnGotIt": "Got it",
+  "gameSettings": "Memory Card",
+  "asSectionApp": "Gamelist & Protection",
+  "asEnableTweaks": "Link to Gamelist",
+  "asEnableTweaksDesc": "Trigger Big-Core pinning & performance profile when launched",
+  "asWhitelistTitle": "Protect in Whitelist",
+  "asWhitelistDesc": "Keep alive when Kill Background Apps is enabled",
+  "statusActive": "Chamber Active ✨",
+  "statusPerf": "Unleashed ⚡",
+  "statusSave": "Powersave 🌙",
+  "statusStandby": "Standby 💠",
+  "toastSaved": "Configuration saved",
+  "toastAppEnabled": "Added to gamelist.txt",
+  "toastAppDisabled": "Moved to blacklist.txt",
+  "toastWlEnabled": "Protected in whitelist.txt",
+  "toastWlDisabled": "Removed from whitelist.txt",
+  "bannerSaving": "Forging banner...",
+  "bannerSaved": "Banner updated",
+  "bannerSaveFailed": "Failed to save banner",
+  "bannerReset": "Restored Castle Oblivion banner",
+  "bannerTooBig": "Image must be 5 MB or smaller",
+  "bannerBadType": "Unsupported image format",
+  "bannerReadFailed": "Failed to read file",
+  "toastMonetOn": "Monet colors enabled",
+  "toastMonetOff": "Monet colors disabled",
+  "infoModals": {
+    "mode": {
+      "title": "Operation Mode",
+      "text": "Auto: Triggers performance & Big-Core pinning only when a game in gamelist.txt is active.\nPerformance: Locks maximum performance profile continuously.\nPowersave: Limits frequencies to conserve battery."
+    },
+    "ramLock": {
+      "title": "Manual DDR / RAM Lock",
+      "text": "Locks DRAM/DDR memory controller frequency to prevent bandwidth drops during heavy 3D gaming."
+    },
+    "liteMode": {
+      "title": "Lite Mode",
+      "text": "Applies lighter CPU/GPU governor tuning while preserving thermal headroom for daily usage."
+    },
+    "autoScan": {
+      "title": "Auto Game Detection",
+      "text": "Automatically scans newly installed games and adds them to gamelist.txt (respecting blacklist.txt)."
+    },
+    "autoDnd": {
+      "title": "Auto Do Not Disturb",
+      "text": "Automatically enables Do Not Disturb mode while a linked game is in the foreground."
+    },
+    "killBg": {
+      "title": "Kill Background Apps",
+      "text": "Frees up RAM by stopping non-essential background apps while protecting apps in whitelist.txt."
+    },
+    "ioSched": {
+      "title": "I/O Scheduler",
+      "text": "Selects the block storage queue scheduler (mq-deadline, bfq, kyber, none) for faster asset loading."
+    },
+    "zramAlgo": {
+      "title": "ZRAM Algorithm",
+      "text": "Sets ZRAM swap compression algorithm (lz4, zstd, lzo-rle). LZ4 offers lowest latency for gaming."
+    },
+    "zramSize": {
+      "title": "ZRAM Capacity",
+      "text": "Configures ZRAM swap size in megabytes. Set to Default (0 MB) to keep stock kernel size."
+    }
+  }
+}
