@@ -1,3 +1,9 @@
+<<<<<<< HEAD
 build/
 dist/
 *.zip
+=======
+﻿*.zip
+.vscode/
+Thumbs.db
+>>>>>>> 294ddf2455382ef1918787c5ee1b00f07ff108a0

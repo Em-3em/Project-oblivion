@@ -1,0 +1,104 @@
+{
+  "navHome": "Chamber",
+  "navApps": "Memory Deck",
+  "navSettings": "Pengaturan",
+  "secEngine": "Mesin Chamber",
+  "opMode": "Mode Operasi",
+  "ramLock": "Kunci Manual DDR / RAM",
+  "liteMode": "Lite Mode",
+  "autoScan": "Deteksi Game Otomatis",
+  "autoDnd": "Jangan Ganggu Otomatis",
+  "killBg": "Hentikan Aplikasi Latar",
+  "secMemoryIo": "Manajer ZRAM & I/O",
+  "ioSched": "Penjadwal I/O",
+  "zramAlgo": "Algoritma Kompresi ZRAM",
+  "zramSize": "Kapasitas ZRAM",
+  "secDisplay": "Kalibrasi Warna & Sentuhan",
+  "pointerSpeed": "Kecepatan Pointer / Sentuh",
+  "colorSat": "Saturasi Warna",
+  "colorR": "Intensitas Merah (R)",
+  "colorG": "Intensitas Hijau (G)",
+  "colorB": "Intensitas Biru (B)",
+  "resetColor": "Kembalikan Warna & Sentuhan Default",
+  "searchPlaceholder": "Cari kartu memori (aplikasi)...",
+  "loadingApps": "Memindai Memory Deck...",
+  "noApps": "Aplikasi tidak ditemukan.",
+  "setSectionAppearance": "Tampilan",
+  "setBannerChange": "Ganti Banner",
+  "setBannerFormats": "PNG, JPG, GIF, WEBP, BMP · maks 5 MB",
+  "setBannerReset": "Kembalikan Banner Castle Oblivion",
+  "setMonet": "Warna Monet",
+  "setMonetDesc": "Warna dinamis Material You dari sistem",
+  "setBlur": "Efek Blur",
+  "setBlurDesc": "Terapkan efek kabut pada header dan bilah navigasi",
+  "setBlurMode": "Mode Blur",
+  "blurGaussian": "Gaussian",
+  "blurProgressive": "Progressive",
+  "setSectionGeneral": "Umum",
+  "setLang": "Bahasa",
+  "setSectionDev": "Arsitek",
+  "devDescFull": "Mesin performa modular & kernel untuk semua SoC MediaTek.",
+  "btnGotIt": "Mengerti",
+  "gameSettings": "Kartu Memori",
+  "asSectionApp": "Daftar Game & Perlindungan",
+  "asEnableTweaks": "Tautkan ke Gamelist",
+  "asEnableTweaksDesc": "Aktifkan Big-Core pinning & profil performa saat dibuka",
+  "asWhitelistTitle": "Lindungi di Whitelist",
+  "asWhitelistDesc": "Jangan tutup aplikasi ini saat Kill Background aktif",
+  "statusActive": "Chamber Aktif ✨",
+  "statusPerf": "Unleashed ⚡",
+  "statusSave": "Hemat Daya 🌙",
+  "statusStandby": "Standby 💠",
+  "toastSaved": "Konfigurasi disimpan",
+  "toastAppEnabled": "Ditambahkan ke gamelist.txt",
+  "toastAppDisabled": "Dipindahkan ke blacklist.txt",
+  "toastWlEnabled": "Dilindungi di whitelist.txt",
+  "toastWlDisabled": "Dihapus dari whitelist.txt",
+  "bannerSaving": "Menempa banner...",
+  "bannerSaved": "Banner diperbarui",
+  "bannerSaveFailed": "Gagal menyimpan banner",
+  "bannerReset": "Banner Castle Oblivion dipulihkan",
+  "bannerTooBig": "Gambar harus berukuran 5 MB atau lebih kecil",
+  "bannerBadType": "Format gambar tidak didukung",
+  "bannerReadFailed": "Gagal membaca file",
+  "toastMonetOn": "Warna monet diaktifkan",
+  "toastMonetOff": "Warna monet dinonaktifkan",
+  "infoModals": {
+    "mode": {
+      "title": "Mode Operasi",
+      "text": "Auto: Mengaktifkan profil performa & Big-Core pinning hanya saat aplikasi di gamelist.txt berjalan.\nPerformance: Mengunci profil performa maksimal secara terus-menerus.\nPowersave: Membatasi frekuensi untuk menghemat baterai."
+    },
+    "ramLock": {
+      "title": "Kunci Manual DDR / RAM",
+      "text": "Mengunci frekuensi controller memori DRAM/DDR agar bandwidth tidak turun saat bermain game berat."
+    },
+    "liteMode": {
+      "title": "Lite Mode",
+      "text": "Menggunakan pengaturan governor yang lebih ringan dan adem untuk penggunaan harian."
+    },
+    "autoScan": {
+      "title": "Deteksi Game Otomatis",
+      "text": "Otomatis memindai game yang baru terpasang dan memasukkannya ke gamelist.txt (mengabaikan blacklist.txt)."
+    },
+    "autoDnd": {
+      "title": "Jangan Ganggu Otomatis",
+      "text": "Otomatis mengaktifkan mode Jangan Ganggu (DND) saat game dalam gamelist sedang dimainkan."
+    },
+    "killBg": {
+      "title": "Hentikan Aplikasi Latar",
+      "text": "Melegakan RAM dengan menghentikan aplikasi latar belakang yang tidak penting, kecuali yang ada di whitelist.txt."
+    },
+    "ioSched": {
+      "title": "Penjadwal I/O",
+      "text": "Mengatur antrean baca/tulis penyimpanan (mq-deadline, bfq, kyber, none) untuk mempercepat loading asset game."
+    },
+    "zramAlgo": {
+      "title": "Algoritma Kompresi ZRAM",
+      "text": "Memilih algoritma kompresi swap ZRAM (lz4, zstd, lzo-rle). LZ4 memiliki latensi paling rendah untuk gaming."
+    },
+    "zramSize": {
+      "title": "Kapasitas ZRAM",
+      "text": "Mengatur ukuran swap ZRAM dalam megabyte. Pilih Default (0 MB) untuk memakai ukuran bawaan kernel."
+    }
+  }
+}
